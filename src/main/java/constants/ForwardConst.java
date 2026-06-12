@@ -19,7 +19,7 @@ public enum ForwardConst {
     CMD_SHOW("show"),
     CMD_SHOW_LOGIN("login"),
     CMD_LOGOUT("logout"),
-    CMD_new("entryNew"),
+    CMD_NEW("entryNew"),
     CMD_CREATE("create"),
     CMD_EDIT("edit"),
     CMD_UPDATE("update"),
