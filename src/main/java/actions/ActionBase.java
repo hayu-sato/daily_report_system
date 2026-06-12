@@ -78,7 +78,7 @@ public abstract class ActionBase {
         
         String redirectUrl=request.getContextPath()+"/?action=" + action.getValue();
         if (command!=null) {
-            redirectUrl=redirectUrl+"&command"+command.getValue();
+            redirectUrl=redirectUrl+"&command="+command.getValue();
         }
         
         response.sendRedirect(redirectUrl);
