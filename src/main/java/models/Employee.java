@@ -29,7 +29,11 @@ import lombok.Setter;
             query = JpaConst.Q_EMP_COUNT_DEF),
     @NamedQuery(
             name = JpaConst.Q_EMP_COUNT_REGISTERED_BY_CODE,
-            query = JpaConst.Q_EMP_COUNT_REGISTERED_BY_CODE_DEF)
+            query = JpaConst.Q_EMP_COUNT_REGISTERED_BY_CODE_DEF),
+    
+    @NamedQuery(
+            name = JpaConst.Q_EMP_GET_BY_CODE_AND_PASS,
+            query = JpaConst.Q_EMP_GET_BY_CODE_AND_PASS_DEF)
 })
 
 @Getter
