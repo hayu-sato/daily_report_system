@@ -31,25 +31,26 @@ public class EmployeeAction extends ActionBase{
 //    一覧画面を表示する
     
     public void index() throws ServletException,IOException{
-        
-        int page = getPage();
-        List<EmployeeView> employees = service.getPerPage(page);
-        
-        long employeeCount = service.countAll();
-        
-        putRequestScope(AttributeConst.EMPLOYEES, employees); //取得した従業員データ
-        putRequestScope(AttributeConst.EMP_COUNT, employeeCount); //全ての従業員データの件数
-        putRequestScope(AttributeConst.PAGE, page); //ページ数
-        putRequestScope(AttributeConst.MAX_ROW, JpaConst.ROW_PER_PAGE); //1ページに表示するレコードの数
-        
-        String flush = getSessionScope(AttributeConst.FLUSH);
-        if(flush != null) {
-            putRequestScope(AttributeConst.FLUSH, flush);
-            removeSessionScope(AttributeConst.FLUSH);
-        }
-        
-        forward(ForwardConst.FW_EMP_INDEX);
-        
+//      管理者かどうかのチェック
+      if(checkAdmin()) {
+            int page = getPage();
+            List<EmployeeView> employees = service.getPerPage(page);
+            
+            long employeeCount = service.countAll();
+            
+            putRequestScope(AttributeConst.EMPLOYEES, employees); //取得した従業員データ
+            putRequestScope(AttributeConst.EMP_COUNT, employeeCount); //全ての従業員データの件数
+            putRequestScope(AttributeConst.PAGE, page); //ページ数
+            putRequestScope(AttributeConst.MAX_ROW, JpaConst.ROW_PER_PAGE); //1ページに表示するレコードの数
+            
+            String flush = getSessionScope(AttributeConst.FLUSH);
+            if(flush != null) {
+                putRequestScope(AttributeConst.FLUSH, flush);
+                removeSessionScope(AttributeConst.FLUSH);
+            }
+            
+            forward(ForwardConst.FW_EMP_INDEX);
+      }
 
     }
 
@@ -57,17 +58,22 @@ public class EmployeeAction extends ActionBase{
         
     public void entryNew() throws ServletException, IOException {
         
-        putRequestScope(AttributeConst.TOKEN, getTokenId()); //CSRF対策用トークン
-        putRequestScope(AttributeConst.EMPLOYEE, new EmployeeView()); //空の従業員インスタンス
-        
-        forward(ForwardConst.FW_EMP_NEW);
+//        管理者かどうかのチェック
+        if(checkAdmin()) {
+            putRequestScope(AttributeConst.TOKEN, getTokenId()); //CSRF対策用トークン
+            putRequestScope(AttributeConst.EMPLOYEE, new EmployeeView()); //空の従業員インスタンス
+            
+            forward(ForwardConst.FW_EMP_NEW);
+        }
     }
     
 //    create
     
     public void create() throws ServletException,IOException{
         
-        if(checkToken()) {
+//      管理者かどうかのチェック
+      if(checkAdmin()&& checkToken()) {
+
             
             EmployeeView ev = new EmployeeView(
                     null,
@@ -100,6 +106,9 @@ public class EmployeeAction extends ActionBase{
     
     public void show() throws ServletException, IOException {
         
+//      管理者かどうかのチェック
+      if(checkAdmin()) {
+          
         EmployeeView ev = service.findOne(toNumber(getRequestParam(AttributeConst.EMP_ID)));
         
         if (ev == null || ev.getDeleteFlag() == AttributeConst.DEL_FLAG_TRUE.getIntegerValue()) {
@@ -108,8 +117,11 @@ public class EmployeeAction extends ActionBase{
         }
         
         putRequestScope(AttributeConst.EMPLOYEE, ev); //取得した従業員情報
+        
+        
         forward(ForwardConst.FW_EMP_SHOW);
         
+      }
     }
     
     
@@ -117,6 +129,9 @@ public class EmployeeAction extends ActionBase{
     
     public void  edit() throws ServletException, IOException{
         
+//      管理者かどうかのチェック
+      if(checkAdmin()) {
+          
         EmployeeView ev = service.findOne(toNumber(getRequestParam(AttributeConst.EMP_ID)));
         
         if (ev == null || ev.getDeleteFlag() == AttributeConst.DEL_FLAG_TRUE.getIntegerValue()) {
@@ -126,13 +141,14 @@ public class EmployeeAction extends ActionBase{
         putRequestScope(AttributeConst.EMPLOYEE, ev); //取得した従業員情報
         
         forward(ForwardConst.FW_EMP_EDIT);
+      }
     }
     
 //    update
     
     public void update() throws ServletException,IOException{
         
-        if(checkToken()) {
+        if(checkAdmin()&&checkToken()) {
             EmployeeView ev = new EmployeeView(
                     toNumber(getRequestParam(AttributeConst.EMP_ID)),
                     getRequestParam(AttributeConst.EMP_CODE),
@@ -165,7 +181,7 @@ public class EmployeeAction extends ActionBase{
     
 //    destroy
     public void destroy() throws ServletException,IOException{
-        if(checkToken()) {
+        if(checkAdmin()&&checkToken()) {
             service.destroy(toNumber(getRequestParam(AttributeConst.EMP_ID)));
             
             putSessionScope(AttributeConst.FLUSH,MessageConst.I_DELETED.getMessage());
@@ -174,4 +190,21 @@ public class EmployeeAction extends ActionBase{
         }
     }
     
+    
+    
+//    ログイン中の従業員が管理者かどうかチェックし、管理者でなければエラー画面を表示
+    
+    public boolean checkAdmin() throws ServletException,IOException{
+        
+        EmployeeView ev = (EmployeeView) getSessionScope(AttributeConst.LOGIN_EMP);
+        
+        if(ev.getAdminFlag() != AttributeConst.ROLE_ADMIN.getIntegerValue()) {
+            
+            forward(ForwardConst.FW_ERR_UNKNOWN);
+            return false;
+            
+        }else {
+            return true;
+        }
+    }
 }
