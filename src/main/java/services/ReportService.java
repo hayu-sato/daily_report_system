@@ -34,10 +34,10 @@ public class ReportService extends ServiceBase {
         return count;
     }
     
-    public List<ReportView> getAllParPage(int page){
-        
+    public List<ReportView> getAllPerPage(int page) {
+
         List<Report> reports = em.createNamedQuery(JpaConst.Q_REP_GET_ALL, Report.class)
-                .setFirstResult(JpaConst.ROW_PER_PAGE * (page-1))
+                .setFirstResult(JpaConst.ROW_PER_PAGE * (page - 1))
                 .setMaxResults(JpaConst.ROW_PER_PAGE)
                 .getResultList();
         return ReportConverter.toViewList(reports);
