@@ -62,16 +62,17 @@ public class ReportAction extends ActionBase{
     }
     
     
-    public void create() throws ServletException,IOException{
+    public void create() throws ServletException, IOException {
         if(checkToken()) {
             
             LocalDate day = null;
-            if(getRequestParam(AttributeConst.REP_DATE) == null
+            if (getRequestParam(AttributeConst.REP_DATE) == null
                     || getRequestParam(AttributeConst.REP_DATE).equals("")) {
                 day = LocalDate.now();
-            }else {
+            } else {
                 day = LocalDate.parse(getRequestParam(AttributeConst.REP_DATE));
             }
+            
             
             EmployeeView ev = (EmployeeView) getSessionScope(AttributeConst.LOGIN_EMP);
             
@@ -99,6 +100,44 @@ public class ReportAction extends ActionBase{
                 
                 redirect(ForwardConst.ACT_REP,ForwardConst.CMD_INDEX);
             }
+        }
+    }
+    
+    
+    
+    public void show() throws ServletException, IOException {
+        
+        ReportView rv = service.findOne(toNumber(getRequestParam(AttributeConst.REP_ID)));
+
+        if (rv == null) {
+            forward(ForwardConst.FW_ERR_UNKNOWN);
+        }else {
+            
+            putRequestScope(AttributeConst.REPORT, rv); //取得した日報データ
+            
+            forward(ForwardConst.FW_REP_SHOW);
+        }
+    }
+    
+    
+    
+    
+    public void edit() throws ServletException, IOException{
+        
+        ReportView rv = service.findOne(toNumber(getRequestParam(AttributeConst.REP_ID)));
+        
+        EmployeeView ev = (EmployeeView) getSessionScope(AttributeConst.LOGIN_EMP);
+        
+        if(rv == null || ev.getId() != rv.getEmployee().getId()) {
+            
+            forward(ForwardConst.FW_ERR_UNKNOWN);
+            
+        }else {
+            
+            putRequestScope(AttributeConst.TOKEN,getTokenId());
+            putRequestScope(AttributeConst.REPORT,rv);
+            
+            forward(ForwardConst.FW_REP_EDIT);
         }
     }
 
